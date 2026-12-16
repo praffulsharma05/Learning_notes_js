@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript Array &amp; Object Manipulation Notes</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <h1>JS <span>Arrays &amp; Objects</span> Notes</h1>
+    <p>Concise reference for <code>map</code>, <code>filter</code>, <code>reduce</code>, object manipulation, chaining patterns, e-commerce filtering, and performance optimization.</p>
+    <div class="badge-bar">
+      <span class="badge">map / filter / reduce</span>
+      <span class="badge">Object.keys / values / entries</span>
+      <span class="badge">Dataset Chaining</span>
+      <span class="badge">E-Commerce Filter</span>
+      <span class="badge">Performance &amp; Readability</span>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <nav class="toc">
+      <h2>Quick Navigation</h2>
+      <ul>
+        <li><a href="#array-methods">1. Array Methods (map, filter, reduce)</a></li>
+        <li><a href="#object-manipulation">2. Object Manipulation &amp; keys/values</a></li>
+        <li><a href="#user-chaining">3. Chaining map &amp; filter on Users</a></li>
+        <li><a href="#ecommerce-filter">4. Complex E-Commerce Filtering Script</a></li>
+        <li><a href="#optimization">5. Readability &amp; Performance Optimization</a></li>
+      </ul>
+    </nav>
+
+    <!-- 1. ARRAY METHODS -->
+    <section id="array-methods">
+      <h2>1. Array Methods: <code>map</code>, <code>filter</code>, <code>reduce</code></h2>
+      <p>All three methods are <strong>non-mutating</strong> (they return a new value/array without modifying the original array) and take a callback <code>(item, index, array) =&gt; ...</code>.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Purpose</th>
+            <th>Return Value</th>
+            <th>Output Length</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>map()</code></td>
+            <td>Transform each element</td>
+            <td>New array of transformed items</td>
+            <td>Same as original</td>
+          </tr>
+          <tr>
+            <td><code>filter()</code></td>
+            <td>Keep elements passing a condition</td>
+            <td>New array of matching items</td>
+            <td><code>&lt;=</code> original</td>
+          </tr>
+          <tr>
+            <td><code>reduce()</code></td>
+            <td>Accumulate into a single value</td>
+            <td>Number, object, array, etc.</td>
+            <td>Any single value</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Concise Examples</h3>
+      <pre><code>const prices = [100, 250, 80, 420];
+
+// 1. map(): apply 10% discount to every price
+const discounted = prices.map((price) =&gt; price * 0.9);
+// [90, 225, 72, 378]
+
+// 2. filter(): keep prices >= 150
+const premium = prices.filter((price) =&gt; price &gt;= 150);
+// [250, 420]
+
+// 3. reduce(): sum all prices (0 is the initial accumulator value)
+const total = prices.reduce((sum, price) =&gt; sum + price, 0);
+// 850</code></pre>
+
+      <div class="box box-info">
+        <h4>Tip: Always provide an initial value to <code>reduce()</code></h4>
+        <p>Passing an explicit initial value (e.g., <code>0</code>, <code>{}</code>, <code>[]</code>) prevents errors on empty arrays and makes the return type predictable.</p>
+      </div>
+    </section>
+
+    <!-- 2. OBJECT MANIPULATION -->
+    <section id="object-manipulation">
+      <h2>2. Object Manipulation, <code>keys</code> &amp; <code>values</code></h2>
+      <p>Modern JS treats objects immutably using spread syntax (<code>...</code>), destructuring, and static <code>Object.*</code> helpers to convert objects into arrays and back.</p>
+
+      <ul>
+        <li><code>Object.keys(obj)</code>: Returns an array of the object's own enumerable property names.</li>
+        <li><code>Object.values(obj)</code>: Returns an array of the object's own property values.</li>
+        <li><code>Object.entries(obj)</code>: Returns an array of <code>[key, value]</code> pairs (ideal for <code>map</code>/<code>filter</code>).</li>
+        <li><code>Object.fromEntries(entries)</code>: Converts <code>[key, value]</code> pairs back into an object.</li>
+      </ul>
+
+      <pre><code>const user = { id: 1, name: "Aarav", role: "editor", age: 24 };
+
+// Immutable update &amp; property removal via destructuring
+const updatedUser = { ...user, role: "admin", active: true };
+const { age, ...publicProfile } = updatedUser; // omits 'age'
+
+// keys / values / entries
+Object.keys(user);    // ["id", "name", "role", "age"]
+Object.values(user);  // [1, "Aarav", "editor", 24]
+Object.entries(user); // [["id", 1], ["name", "Aarav"], ...]
+
+// Transform object values cleanly (e.g., apply 20% off a price map)
+const catalogPrices = { keyboard: 100, mouse: 50, monitor: 300 };
+
+const salePrices = Object.fromEntries(
+  Object.entries(catalogPrices)
+    .filter(([, price]) =&gt; price &gt;= 50)
+    .map(([item, price]) =&gt; [item, price * 0.8])
+);
+// { keyboard: 80, mouse: 40, monitor: 240 }</code></pre>
+    </section>
+
+    <!-- 3. CHAINING ON MOCK USERS -->
+    <section id="user-chaining">
+      <h2>3. Chaining <code>map</code> &amp; <code>filter</code> on Mock User Datasets</h2>
+      <p>Filter first to shrink the dataset, then <code>map</code> only the remaining items into the shape your UI or API needs.</p>
+
+      <pre><code>const users = [
+  { id: 1, name: "Maya",  role: "admin",  active: true,  score: 92 },
+  { id: 2, name: "Rohan", role: "member", active: false, score: 78 },
+  { id: 3, name: "Zara",  role: "member", active: true,  score: 88 },
+  { id: 4, name: "Kabir", role: "admin",  active: true,  score: 64 },
+];
+
+// Get formatted labels for active users with score &gt;= 80
+const topActiveLabels = users
+  .filter((u) =&gt; u.active &amp;&amp; u.score &gt;= 80)
+  .map(({ id, name, role }) =&gt; ({
+    id,
+    label: `${name} (${role.toUpperCase()})`,
+  }));
+
+// Result:
+// [
+//   { id: 1, label: "Maya (ADMIN)" },
+//   { id: 3, label: "Zara (MEMBER)" }
+// ]</code></pre>
+    </section>
+
+    <!-- 4. E-COMMERCE FILTERING SCRIPT -->
+    <section id="ecommerce-filter">
+      <h2>4. Complex Data-Filtering Script (Mock E-Commerce List)</h2>
+      <p>A reusable, declarative filter pipeline combining multi-criteria checks, search matching, sorting, and cart/catalog summary stats.</p>
+
+      <pre><code>const products = [
+  { id: "p1", name: "Mechanical Keyboard", category: "electronics", price: 120, rating: 4.7, inStock: true,  tags: ["wireless", "rgb"] },
+  { id: "p2", name: "Ergonomic Mouse",     category: "electronics", price: 65,  rating: 4.5, inStock: true,  tags: ["wireless"] },
+  { id: "p3", name: "Standing Desk",       category: "furniture",   price: 450, rating: 4.8, inStock: false, tags: ["office"] },
+  { id: "p4", name: "USB-C Hub",           category: "electronics", price: 45,  rating: 4.1, inStock: true,  tags: ["portable"] },
+  { id: "p5", name: "Desk Lamp",           category: "furniture",   price: 55,  rating: 4.6, inStock: true,  tags: ["led", "office"] },
+];
+
+function filterProducts(items, criteria = {}) {
+  const {
+    category,
+    minPrice = 0,
+    maxPrice = Infinity,
+    minRating = 0,
+    onlyInStock = false,
+    requiredTags = [],
+    search = "",
+    sortBy = "price-asc",
+  } = criteria;
+
+  const query = search.trim().toLowerCase();
+
+  const filtered = items.filter((item) =&gt; {
+    if (category &amp;&amp; item.category !== category) return false;
+    if (onlyInStock &amp;&amp; !item.inStock) return false;
+    if (item.price &lt; minPrice || item.price &gt; maxPrice) return false;
+    if (item.rating &lt; minRating) return false;
+    if (requiredTags.length &amp;&amp; !requiredTags.every((t) =&gt; item.tags.includes(t))) return false;
+    if (query &amp;&amp; !item.name.toLowerCase().includes(query)) return false;
+    return true;
+  });
+
+  const sorters = {
+    "price-asc":  (a, b) =&gt; a.price - b.price,
+    "price-desc": (a, b) =&gt; b.price - a.price,
+    "rating":     (a, b) =&gt; b.rating - a.rating,
+  };
+
+  return sorters[sortBy] ? [...filtered].sort(sorters[sortBy]) : filtered;
+}
+
+// Example Usage:
+const results = filterProducts(products, {
+  category: "electronics",
+  maxPrice: 150,
+  minRating: 4.4,
+  onlyInStock: true,
+  requiredTags: ["wireless"],
+  sortBy: "rating",
+});
+
+// Summary with reduce: count &amp; total value of matched items
+const summary = results.reduce(
+  (acc, item) =&gt; ({
+    count: acc.count + 1,
+    totalValue: acc.totalValue + item.price,
+  }),
+  { count: 0, totalValue: 0 }
+);</code></pre>
+    </section>
+
+    <!-- 5. OPTIMIZING FOR READABILITY & PERFORMANCE -->
+    <section id="optimization">
+      <h2>5. Optimizing for Readability &amp; Performance</h2>
+
+      <div class="grid-2">
+        <div class="box box-danger">
+          <h4 style="color: var(--accent-orange);">❌ Common Pitfalls</h4>
+          <ul>
+            <li>Chaining 3+ <code>filter().map().filter()</code> passes on huge arrays (allocates intermediate arrays each step).</li>
+            <li>Using <code>array.includes()</code> or <code>array.find()</code> inside a loop (<code>O(n * m)</code>).</li>
+            <li>Deep-nested <code>if</code> conditions inside callbacks.</li>
+            <li>Recomputing <code>toLowerCase()</code> or regexes on every iteration.</li>
+          </ul>
+        </div>
+        <div class="box box-success">
+          <h4 style="color: var(--accent-green);">✅ Best Practices</h4>
+          <ul>
+            <li>Collapse multi-pass chains into a single <code>reduce()</code> or <code>flatMap()</code> for hot paths.</li>
+            <li>Convert lookup arrays to <code>Set</code> / <code>Map</code> for <code>O(1)</code> membership checks.</li>
+            <li>Extract small, named predicate functions with early returns.</li>
+            <li>Pre-normalize search queries and constants outside the loop.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Example A: Single-Pass <code>reduce</code> vs Multi-Pass Chain</h3>
+      <pre><code>// Before: 2 iterations + 1 intermediate array
+const activeEmails = users
+  .filter((u) =&gt; u.active &amp;&amp; u.email)
+  .map((u) =&gt; u.email.toLowerCase());
+
+// After (for large datasets): 1 pass, zero intermediate arrays
+const activeEmailsFast = users.reduce((acc, u) =&gt; {
+  if (u.active &amp;&amp; u.email) acc.push(u.email.toLowerCase());
+  return acc;
+}, []);</code></pre>
+
+      <h3>Example B: <code>Set</code> Lookup (<code>O(1)</code>) vs <code>includes()</code> (<code>O(n)</code>)</h3>
+      <pre><code>const blockedIds = ["u12", "u45", "u99"]; // imagine 10,000 IDs
+
+// Slow: O(n * m)
+const allowedSlow = users.filter((u) =&gt; !blockedIds.includes(u.id));
+
+// Fast: O(n + m) using Set
+const blockedSet = new Set(blockedIds);
+const allowedFast = users.filter((u) =&gt; !blockedSet.has(u.id));</code></pre>
+
+      <h3>Example C: Named Predicates for Readability</h3>
+      <pre><code>const isEligible = (u) =&gt; u.active &amp;&amp; u.score &gt;= 80;
+const toSummary  = ({ id, name }) =&gt; ({ id, name });
+
+// Reads like plain English
+const eligibleUsers = users.filter(isEligible).map(toSummary);</code></pre>
+    </section>
+
+    <footer>
+      JavaScript Notes &bull; Arrays, Objects &amp; Data Filtering Reference
+    </footer>
+
+  </div>
+</body>
+</html>

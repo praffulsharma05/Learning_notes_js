@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS Set, Map &amp; Array — Concise Notes</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .toolbar button {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .toolbar button:hover {
+      background: #334155;
+    }
+    details.card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+    }
+    details.card summary {
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #38bdf8;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.card summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: #94a3b8;
+    }
+    details.card[open] summary::after {
+      content: "−";
+    }
+    details.card .body {
+      margin-top: 0.85rem;
+    }
+    .playground-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+    }
+    .play-card {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.75rem;
+    }
+    .play-card h4 {
+      margin: 0 0 0.5rem;
+      color: #f8fafc;
+    }
+    .play-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .play-controls input {
+      flex: 1 1 90px;
+      padding: 0.35rem 0.5rem;
+      border-radius: 5px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.85rem;
+    }
+    .play-controls button {
+      padding: 0.35rem 0.6rem;
+      border: none;
+      border-radius: 5px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .play-controls button.danger { background: #f87171; }
+    .play-controls button.secondary { background: #a78bfa; }
+    .play-output {
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      min-height: 2.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>JS <span>Set, Map &amp; Array</span></h1>
+    <p>Concise reference: uniqueness, key-value pairs, ordering, hashing, and Big-O complexity.</p>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <button onclick="toggleAll(true)">Expand All</button>
+      <button onclick="toggleAll(false)">Collapse All</button>
+    </div>
+
+    <!-- 1. COMPARISON -->
+    <details class="card" open>
+      <summary>1. Quick Comparison (Set vs Map vs Array)</summary>
+      <div class="body">
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th><code>Set</code></th>
+              <th><code>Map</code></th>
+              <th><code>Array</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Duplicates</strong></td>
+              <td>No</td>
+              <td>Unique keys</td>
+              <td>Yes (anything)</td>
+            </tr>
+            <tr>
+              <td><strong>Order</strong></td>
+              <td>No index order (hash)</td>
+              <td>No index order (hash)</td>
+              <td>Ordered (index <code>0..n</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Random Access</strong></td>
+              <td>No</td>
+              <td>By key <code>O(1)</code></td>
+              <td>Yes <code>arr[i]</code> <code>O(1)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Add / Delete</strong></td>
+              <td><code>O(1)</code></td>
+              <td><code>O(1)</code></td>
+              <td>End <code>O(1)</code> / Middle <code>O(n)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Contains</strong></td>
+              <td><code>has()</code> &rarr; <code>O(1)</code></td>
+              <td><code>has()</code> &rarr; <code>O(1)</code></td>
+              <td><code>includes()</code> <code>O(n)</code> &bull; Binary Search <code>O(log n)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <!-- 2. SET -->
+    <details class="card">
+      <summary>2. Set — Unique Values, Hash-Based O(1)</summary>
+      <div class="body">
+        <ul>
+          <li>No duplicates, no positional index, backed by a <strong>hash table</strong>.</li>
+          <li><code>add()</code>, <code>delete()</code>, <code>has()</code> &rarr; <strong><code>O(1)</code></strong>.</li>
+        </ul>
+        <pre><code>const s = new Set([1, 2]);
+s.add(2);           // ignored (no duplicates) - O(1)
+s.has(1);           // true - O(1)
+s.delete(1);        // removes 1 - O(1)</code></pre>
+      </div>
+    </details>
+
+    <!-- 3. MAP -->
+    <details class="card">
+      <summary>3. Map — Key-Value Pairs, Hash-Based O(1)</summary>
+      <div class="body">
+        <ul>
+          <li>Stores <code>key &rarr; value</code> pairs, no positional index, backed by a <strong>hash table</strong>.</li>
+          <li><code>set()</code>, <code>get()</code>, <code>delete()</code>, <code>has()</code> &rarr; <strong><code>O(1)</code></strong>.</li>
+        </ul>
+        <pre><code>const m = new Map();
+m.set("id1", "Rahul"); // O(1)
+m.has("id1");          // true - O(1)
+m.get("id1");          // "Rahul" - O(1)
+m.delete("id1");       // O(1)</code></pre>
+      </div>
+    </details>
+
+    <!-- 4. ARRAY -->
+    <details class="card">
+      <summary>4. Array — Ordered, Random Access O(1), Search O(n) / O(log n)</summary>
+      <div class="body">
+        <ul>
+          <li>Keeps anything, preserves index order, <code>arr[i]</code> random access is <strong><code>O(1)</code></strong>.</li>
+          <li>Contains: <code>includes()</code> is <strong><code>O(n)</code></strong>; Binary Search (on sorted array) is <strong><code>O(log n)</code></strong>.</li>
+        </ul>
+        <pre><code>const arr = [10, 20, 20, 35, 50];
+arr[3];                // 35 -> O(1) random access
+arr.includes(35);      // true -> O(n)
+
+function binarySearch(sorted, target) {
+  let l = 0, r = sorted.length - 1;
+  while (l &lt;= r) {
+    const mid = (l + r) &gt;&gt; 1;
+    if (sorted[mid] === target) return mid;
+    sorted[mid] &lt; target ? (l = mid + 1) : (r = mid - 1);
+  }
+  return -1;           // O(log n)
+}</code></pre>
+      </div>
+    </details>
+
+    <!-- 5. PLAYGROUND -->
+    <details class="card">
+      <summary>5. Interactive Playground</summary>
+      <div class="body">
+        <div class="playground-grid">
+          <div class="play-card">
+            <h4>Set</h4>
+            <div class="play-controls">
+              <input id="set-input" type="text" placeholder="Value" />
+              <button onclick="setAdd()">add</button>
+              <button class="danger" onclick="setDelete()">del</button>
+              <button class="secondary" onclick="setHas()">has</button>
+            </div>
+            <div id="set-output" class="play-output">Set: { }</div>
+          </div>
+
+          <div class="play-card">
+            <h4>Map</h4>
+            <div class="play-controls">
+              <input id="map-key" type="text" placeholder="Key" />
+              <input id="map-val" type="text" placeholder="Val" />
+              <button onclick="mapSet()">set</button>
+              <button class="danger" onclick="mapDelete()">del</button>
+              <button class="secondary" onclick="mapHas()">has</button>
+            </div>
+            <div id="map-output" class="play-output">Map: { }</div>
+          </div>
+
+          <div class="play-card">
+            <h4>Array</h4>
+            <div class="play-controls">
+              <input id="arr-input" type="number" placeholder="Num" />
+              <button onclick="arrPush()">push</button>
+              <button class="secondary" onclick="arrIncludes()">O(n)</button>
+              <button class="secondary" onclick="arrBinary()">O(log n)</button>
+            </div>
+            <div id="arr-output" class="play-output">Array: [10, 20, 35, 50]</div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    function toggleAll(open) {
+      document.querySelectorAll("details.card").forEach((d) => (d.open = open));
+    }
+
+    const demoSet = new Set();
+    const demoMap = new Map();
+    const demoArr = [10, 20, 35, 50];
+
+    const renderSet = (msg = "") =>
+      (document.getElementById("set-output").textContent =
+        `{ ${[...demoSet].join(", ")} }${msg ? "\n" + msg : ""}`);
+
+    function setAdd() {
+      const v = document.getElementById("set-input").value.trim();
+      if (!v) return;
+      const dup = demoSet.has(v);
+      demoSet.add(v);
+      renderSet(dup ? `Duplicate ignored (O(1))` : `Added "${v}" (O(1))`);
+    }
+    function setDelete() {
+      const v = document.getElementById("set-input").value.trim();
+      renderSet(demoSet.delete(v) ? `Deleted "${v}" (O(1))` : `Not found (O(1))`);
+    }
+    function setHas() {
+      const v = document.getElementById("set-input").value.trim();
+      renderSet(`has("${v}") = ${demoSet.has(v)} (O(1))`);
+    }
+
+    const renderMap = (msg = "") =>
+      (document.getElementById("map-output").textContent =
+        `{ ${[...demoMap].map(([k, v]) => `${k}:${v}`).join(", ")} }${msg ? "\n" + msg : ""}`);
+
+    function mapSet() {
+      const k = document.getElementById("map-key").value.trim();
+      const v = document.getElementById("map-val").value.trim();
+      if (!k) return;
+      demoMap.set(k, v || "—");
+      renderMap(`set("${k}") (O(1))`);
+    }
+    function mapDelete() {
+      const k = document.getElementById("map-key").value.trim();
+      renderMap(demoMap.delete(k) ? `Deleted "${k}" (O(1))` : `Not found (O(1))`);
+    }
+    function mapHas() {
+      const k = document.getElementById("map-key").value.trim();
+      renderMap(`has("${k}") = ${demoMap.has(k)} (O(1))`);
+    }
+
+    const renderArr = (msg = "") =>
+      (document.getElementById("arr-output").textContent =
+        `[${demoArr.join(", ")}]${msg ? "\n" + msg : ""}`);
+
+    function arrPush() {
+      const raw = document.getElementById("arr-input").value;
+      if (raw === "") return;
+      demoArr.push(Number(raw));
+      renderArr(`push(${raw}) (O(1))`);
+    }
+    function arrIncludes() {
+      const v = Number(document.getElementById("arr-input").value);
+      renderArr(`includes(${v}) = ${demoArr.includes(v)} (O(n))`);
+    }
+    function arrBinary() {
+      const v = Number(document.getElementById("arr-input").value);
+      const s = [...demoArr].sort((a, b) => a - b);
+      let l = 0, r = s.length - 1, steps = 0, idx = -1;
+      while (l <= r) {
+        steps++;
+        const m = (l + r) >> 1;
+        if (s[m] === v) { idx = m; break; }
+        s[m] < v ? (l = m + 1) : (r = m - 1);
+      }
+      renderArr(`Sorted [${s.join(", ")}] -> idx ${idx} in ${steps} steps (O(log n))`);
+    }
+  </script>
+</body>
+</html>

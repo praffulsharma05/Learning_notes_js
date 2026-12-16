@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firebase Flow Chart — Concise View</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --user: #0284c7;
+      --admin: #7c3aed; 
+      --sw: #db2777;
+      --be: #059669;
+      --db: #e11d48;
+      --fcm: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .header h1 { font-size: 1.25rem; font-weight: 800; }
+    .header p { font-size: 0.85rem; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .panel h2 { font-size: 1rem; font-weight: 800; margin-bottom: 12px; }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .box {
+      flex: 1 1 190px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+    .box.user { border-top-color: var(--user); background: #f0f9ff; }
+    .box.admin { border-top-color: var(--admin); background: #f5f3ff; }
+    .box.sw { border-top-color: var(--sw); background: #fdf2f8; }
+    .box.be { border-top-color: var(--be); background: #ecfdf5; }
+    .box.db { border-top-color: var(--db); background: #fff1f2; }
+    .box.fcm { border-top-color: var(--fcm); background: #fffbeb; }
+    .box b { display: block; font-size: 0.85rem; margin-bottom: 4px; }
+    .box p { color: #334155; margin-bottom: 6px; }
+    .arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.72rem;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: #0f172a;
+      display: inline-block;
+      margin: 1px 0;
+    }
+    .fn { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; font-weight: 600; }
+    .fl { color: #92400e; background: #fef3c7; border-color: #fde68a; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+    .pill { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
+    .p-user { background: #e0f2fe; color: #0369a1; }
+    .p-admin { background: #ede9fe; color: #6d28d9; }
+    .p-both { background: #d1fae5; color: #047857; }
+    @media (max-width: 720px) { .arrow { transform: rotate(90deg); padding: 2px 0; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>Firebase Push Notification Flow</h1>
+        <p>Concise single-page map of Token Setup, Push Dispatch, Delivery &amp; Triggers</p>
+      </div>
+      <div class="legend">
+        <span class="tag" style="color:var(--user)">User</span>
+        <span class="tag" style="color:var(--admin)">Admin</span>
+        <span class="tag" style="color:var(--sw)">Service Worker</span>
+        <span class="tag" style="color:var(--be)">Backend</span>
+        <span class="tag" style="color:var(--db)">MySQL</span>
+        <span class="tag" style="color:var(--fcm)">Firebase</span>
+      </div>
+    </div>
+
+    <!-- 1. TOKEN SETUP -->
+    <div class="panel">
+      <h2>1. Token Generation &amp; Storage</h2>
+      <div class="row">
+        <div class="box user">
+          <b>1. Init on Login</b>
+          <p>User (non-admin route) &amp; Admin start FCM setup.</p>
+          <code class="fl">AppBootstrap.tsx</code> <code class="fn">setupFirebaseNotifications()</code><br/>
+          <code class="fl">useRestaurantSync.ts</code> <code class="fn">setupAdminFirebase()</code>
+        </div>
+        <div class="arrow">➔</div>
+        <div class="box sw">
+          <b>2. Permission + SW + Token</b>
+          <p>Unlocks sound, asks permission, registers SW, gets FCM token.</p>
+          <code class="fl">firebaseClient.ts</code> <code class="fn">setupFcmTokenRegistration()</code> → <code class="fn">requestFcmToken()</code><br/>
+          <code class="fl">firebase-messaging-sw.js</code>
+        </div>
+        <div class="arrow">➔</div>
+        <div class="box be">
+          <b>3. Send Token to API</b>
+          <p>Posts token with role <code>USER</code> or <code>ADMIN</code>.</p>
+          <code class="fl">notification.routes.ts</code> <code>/register-token</code> &amp; <code>/admin/register-token</code><br/>
+          <code class="fl">notification.controller.ts</code> <code class="fn">registerFcmToken()</code>
+        </div>
+        <div class="arrow">➔</div>
+        <div class="box db">
+          <b>4. Save in MySQL</b>
+          <p>SHA-256 hashes token &amp; upserts by <code>(token_hash, role, user_id)</code>.</p>
+          <code class="fl">fcmToken.model.ts</code> <code class="fn">FcmTokenModel.registerToken()</code> → <code class="fn">hashToken()</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PUSH DISPATCH -->
+    <div class="panel">
+      <h2>2. How Backend Sends Each Notification</h2>
+      <div class="row">
+        <div class="box be">
+          <b>1. Save DB + Trigger Push</b>
+          <p>Saves row in <code>notifications</code>, then calls User or Admin sender.</p>
+          <code class="fl">notification.service.ts</code> <code class="fn">createNotification()</code>, <code class="fn">notifyAdmins()</code>
+        </div>
+        <div class="arrow">➔</div>
+        <div class="box db">
+          <b>2. Queue + Fetch Tokens</b>
+          <p>1.5s gap queue, loads tokens, branding &amp; click URL.</p>
+          <code class="fl">firebaseNotification.service.ts</code> <code class="fn">sendToUser()</code> / <code class="fn">sendToAdmins()</code> → <code class="fn">enqueueWithGap()</code>, <code class="fn">resolveNotificationUrl()</code>
+        </div>
+        <div class="arrow">➔</div>
+        <div class="box fcm">
+          <b>3. Multicast via FCM</b>
+          <p>Sends <code>notification</code> + <code>data</code> + <code>webpush</code> to all tokens.</p>
+          <code class="fl">firebaseAdmin.ts</code> <code class="fn">sendFirebasePush()</code> → <code>sendEachForMulticast()</code>
+        </div>
+        <div class="arrow">➔</div>
+        <div class="box db">
+          <b>4. Purge Dead Tokens</b>
+          <p>Removes expired/invalid tokens from <code>fcm_tokens</code>.</p>
+          <code class="fl">firebaseAdmin.ts</code> <code class="fn">collectInvalidTokens()</code><br/>
+          <code class="fl">fcmToken.model.ts</code> <code class="fn">removeTokens()</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. RECEIVE FLOW -->
+    <div class="panel">
+      <h2>3. Receiving &amp; Click Flow</h2>
+      <div class="split">
+        <div class="box user">
+          <b>Tab Open (Foreground)</b>
+          <p>1. Receives live push via <code class="fl">firebaseClient.ts</code> <code class="fn">listenForegroundMessages()</code>.<br/>
+             2. Filters role (User ignores <code>ADMIN</code>, Admin ignores <code>USER</code>).<br/>
+             3. 5s dedup <code class="fn">markTagShownIfNew()</code> + chime <code class="fn">playNotificationSound()</code> + popup <code class="fn">showBrowserNotification()</code>.<br/>
+             4. Refreshes UI: <code class="fn">handleFirebasePush()</code> (<code class="fl">notification.store.ts</code>) or <code class="fn">fetchOrders()</code> (<code class="fl">useRestaurantSync.ts</code>).</p>
+        </div>
+        <div class="box sw">
+          <b>Tab Closed / Minimized (Background)</b>
+          <p>1. Wakes up <code class="fl">firebase-messaging-sw.js</code> <code class="fn">onBackgroundMessage()</code>.<br/>
+             2. Syncs open tabs via <code>postMessage('FCM_BACKGROUND_SYNC')</code>.<br/>
+             3. Shows OS popup (auto if <code>notification</code> exists, else <code class="fn">showNotification()</code>).<br/>
+             4. Click runs <code>notificationclick</code> → focuses/opens <code>data.url</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. TRIGGERS -->
+    <div class="panel">
+      <h2>4. All Notification Triggers</h2>
+      <table>
+        <thead>
+          <tr><th>Event</th><th>File &amp; Function</th><th>Target</th><th>Click URL</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>New Order &amp; UPI Receipt</td><td><code class="fl">orderCreate.ts</code> → <code class="fn">createOrder()</code></td><td><span class="pill p-admin">ADMIN</span></td><td><code>/admin</code></td></tr>
+          <tr><td>Order Status Update</td><td><code class="fl">orderUpdate.ts</code> → <code class="fn">updateOrderStatus()</code></td><td><span class="pill p-both">USER (+ADMIN Cancel/Done)</span></td><td><code>/order-tracking</code> / <code>/admin</code></td></tr>
+          <tr><td>Prep Time / Partial Reject / Table-Car</td><td><code class="fl">orderUpdate.ts</code> → <code class="fn">updateOrderPrepTime()</code>, <code class="fn">partialRejectOrder()</code>, <code class="fn">updateOrderFulfillment()</code></td><td><span class="pill p-user">USER</span></td><td><code>/order-tracking</code></td></tr>
+          <tr><td>Payment Status Paid</td><td><code class="fl">orderUpdate.ts</code> → <code class="fn">updateOrderPaymentStatus()</code></td><td><span class="pill p-both">USER &amp; ADMIN</span></td><td><code>/order-tracking</code> / <code>/admin</code></td></tr>
+          <tr><td>Waiter Call / Attended</td><td><code class="fl">waiter.service.ts</code> → <code class="fn">callWaiter()</code> / <code class="fn">attendWaiterCall()</code></td><td><span class="pill p-both">ADMIN / USER</span></td><td><code>/admin</code> / <code>/notifications</code></td></tr>
+          <tr><td>Table Seated / Ack Done</td><td><code class="fl">notification.controller.ts</code> <code class="fn">tableSeated()</code> / <code class="fl">notification.service.ts</code> <code class="fn">acknowledgeNotification()</code></td><td><span class="pill p-both">ADMIN &amp; USER</span></td><td><code>/admin</code> / <code>/notifications</code></td></tr>
+          <tr><td>Customer Login (Email / Phone)</td><td><code class="fl">authEmailLogin.ts</code> <code class="fn">loginWithEmail()</code> / <code class="fl">authPhoneLogin.ts</code> <code class="fn">loginWithPhone()</code></td><td><span class="pill p-admin">ADMIN</span></td><td><code>/admin</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 5. SEQUENCE DIAGRAM -->
+    <div class="panel">
+      <h2>5. Sequence Diagram — End-to-End File &amp; Function Flow</h2>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 1260 696" style="width:100%;min-width:980px;height:auto;display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-user" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0284c7"/></marker>
+            <marker id="arr-fc" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#2563eb"/></marker>
+            <marker id="arr-sw" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#db2777"/></marker>
+            <marker id="arr-api" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#059669"/></marker>
+            <marker id="arr-svc" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0d9488"/></marker>
+            <marker id="arr-db" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#e11d48"/></marker>
+            <marker id="arr-fcm" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#d97706"/></marker>
+          </defs>
+
+          <!-- 7 Actor Lifelines (Top) -->
+          <rect x="10"   y="10" width="160" height="72" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="90"   y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">AppBootstrap / Sync</text>
+          <text x="90"   y="40" text-anchor="middle" font-size="8.8" fill="#0369a1">useRestaurantSync.ts</text>
+          <text x="90"   y="53" text-anchor="middle" font-size="8.8" fill="#0369a1">useWaiter.ts · waiter.service.ts</text>
+          <text x="90"   y="66" text-anchor="middle" font-size="8.5" fill="#0369a1">api.client.ts · admin/api.service.ts</text>
+
+          <rect x="190"  y="10" width="160" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="270"  y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">firebaseClient.ts</text>
+          <text x="270"  y="43" text-anchor="middle" font-size="8.8" fill="#1d4ed8">firebase.constants.ts</text>
+          <text x="270"  y="56" text-anchor="middle" font-size="8.8" fill="#1d4ed8">notificationSound.ts</text>
+          <text x="270"  y="69" text-anchor="middle" font-size="8.5" fill="#1d4ed8">notification.store.ts</text>
+
+          <rect x="370"  y="10" width="160" height="72" rx="8" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+          <text x="450"  y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">firebase-messaging-sw.js</text>
+          <text x="450"  y="48" text-anchor="middle" font-size="8.8" fill="#be185d">Service Worker</text>
+          <text x="450"  y="62" text-anchor="middle" font-size="8.5" fill="#be185d">Background Push &amp; Click</text>
+
+          <rect x="550"  y="10" width="160" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <text x="630"  y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Routes &amp; Controllers</text>
+          <text x="630"  y="40" text-anchor="middle" font-size="8.8" fill="#047857">routes/index.ts · auth.middleware.ts</text>
+          <text x="630"  y="53" text-anchor="middle" font-size="8.8" fill="#047857">waiter.routes.ts / notification.routes.ts</text>
+          <text x="630"  y="66" text-anchor="middle" font-size="8.5" fill="#047857">waiter.controller.ts / notification.controller.ts</text>
+
+          <rect x="730"  y="10" width="160" height="72" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+          <text x="810"  y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Notification Services</text>
+          <text x="810"  y="40" text-anchor="middle" font-size="8.8" fill="#0f766e">waiter.service.ts</text>
+          <text x="810"  y="53" text-anchor="middle" font-size="8.8" fill="#0f766e">notification.service.ts</text>
+          <text x="810"  y="66" text-anchor="middle" font-size="8.5" fill="#0f766e">firebaseNotification.service.ts · imageUrl.ts</text>
+
+          <rect x="910"  y="10" width="160" height="72" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+          <text x="990"  y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Models &amp; MySQL</text>
+          <text x="990"  y="40" text-anchor="middle" font-size="8.8" fill="#be123c">notification.model.ts · fcmToken.model.ts</text>
+          <text x="990"  y="53" text-anchor="middle" font-size="8.8" fill="#be123c">restaurant.model.ts · waiter.model.ts</text>
+          <text x="990"  y="66" text-anchor="middle" font-size="8.5" fill="#be123c">MySQL (notifications, fcm_tokens)</text>
+
+          <rect x="1090" y="10" width="160" height="72" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="1170" y="30" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Google FCM / Admin</text>
+          <text x="1170" y="46" text-anchor="middle" font-size="8.8" fill="#b45309">firebaseAdmin.ts</text>
+          <text x="1170" y="60" text-anchor="middle" font-size="8.5" fill="#b45309">Google Firebase Cloud Messaging</text>
+
+          <!-- Lifelines -->
+          <line x1="90"   y1="82" x2="90"   y2="622" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="270"  y1="82" x2="270"  y2="622" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="450"  y1="82" x2="450"  y2="622" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="630"  y1="82" x2="630"  y2="622" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="810"  y1="82" x2="810"  y2="622" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="990"  y1="82" x2="990"  y2="622" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="1170" y1="82" x2="1170" y2="622" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+
+          <!-- PHASE 1 -->
+          <rect x="10" y="92" width="1240" height="22" rx="4" fill="#f1f5f9"/>
+          <text x="22" y="107" font-size="11" font-weight="700" fill="#334155">PHASE 1 — PERMISSION (ALLOW / BLOCK) → TOKEN GENERATION &amp; STORAGE</text>
+
+          <line x1="90" y1="136" x2="265" y2="136" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-fc)"/>
+          <text x="178" y="130" text-anchor="middle" font-size="10.5" fill="#0f172a">1. setupFcmTokenRegistration(onToken)</text>
+
+          <!-- Permission Decision Box (Allow vs Block) -->
+          <rect x="18" y="146" width="415" height="58" rx="6" fill="#fefce8" stroke="#eab308" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <text x="28" y="162" font-size="10" font-weight="700" fill="#854d0e">2. Browser Permission: Notification.requestPermission()</text>
+          <text x="28" y="178" font-size="10" font-weight="700" fill="#dc2626">✖ If BLOCKED (denied) → return null (STOP — no SW / no token)</text>
+          <text x="28" y="194" font-size="10" font-weight="700" fill="#15803d">✔ If ALLOWED (granted) → Continue to Step 3A below ⬇</text>
+
+          <line x1="270" y1="228" x2="445" y2="228" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-sw)"/>
+          <text x="358" y="222" text-anchor="middle" font-size="10" fill="#0f172a">3A. requestFcmToken() → register() [install SW]</text>
+
+          <line x1="450" y1="252" x2="275" y2="252" stroke="#db2777" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-fc)"/>
+          <text x="362" y="246" text-anchor="middle" font-size="10" fill="#475569">3B. Returns readyRegistration (SW active)</text>
+
+          <line x1="270" y1="276" x2="1165" y2="276" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-fcm)"/>
+          <text x="720" y="270" text-anchor="middle" font-size="10.5" fill="#0f172a">4. getToken(messaging, { vapidKey, serviceWorkerRegistration: readyRegistration }) → Google Firebase FCM</text>
+
+          <line x1="1170" y1="300" x2="275" y2="300" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-fc)"/>
+          <text x="720" y="294" text-anchor="middle" font-size="10.5" fill="#475569">5. Google Firebase FCM generates &amp; returns fcmToken to firebaseClient.ts</text>
+
+          <line x1="270" y1="324" x2="95" y2="324" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-user)"/>
+          <text x="180" y="318" text-anchor="middle" font-size="10.5" fill="#475569">6. onToken(fcmToken) callback</text>
+
+          <line x1="90" y1="352" x2="625" y2="352" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-api)"/>
+          <text x="358" y="346" text-anchor="middle" font-size="10.5" fill="#0f172a">7. POST /register-token (USER) or /admin/register-token (ADMIN) → registerFcmToken()</text>
+
+          <line x1="630" y1="382" x2="985" y2="382" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-db)"/>
+          <text x="808" y="376" text-anchor="middle" font-size="10.5" fill="#0f172a">8. FcmTokenModel.registerToken() → hashToken() + MySQL upsert</text>
+
+          <!-- PHASE 3 -->
+          <rect x="10" y="404" width="1240" height="22" rx="4" fill="#f1f5f9"/>
+          <text x="22" y="419" font-size="11" font-weight="700" fill="#334155">PHASE 3 — RECEIVING PUSH (OPEN TAB vs CLOSED TAB)</text>
+
+          <line x1="1170" y1="450" x2="275" y2="450" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-fc)"/>
+          <text x="720" y="444" text-anchor="middle" font-size="10.5" fill="#0f172a">13A (Tab Open): FCM → listenForegroundMessages() [onMessage()]</text>
+
+          <line x1="270" y1="478" x2="95" y2="478" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-user)"/>
+          <text x="180" y="472" text-anchor="middle" font-size="10" fill="#0f172a">13B: Role filter → handleFirebasePush()</text>
+
+          <line x1="90" y1="506" x2="265" y2="506" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr-fc)"/>
+          <text x="18" y="500" text-anchor="start" font-size="10" fill="#0f172a">13C: showBrowserNotification() + playNotificationSound()</text>
+
+          <line x1="1170" y1="540" x2="455" y2="540" stroke="#db2777" stroke-width="1.8" marker-end="url(#arr-sw)"/>
+          <text x="812" y="534" text-anchor="middle" font-size="10.5" fill="#0f172a">14A (Tab Closed): FCM → onBackgroundMessage() → OS Popup</text>
+
+          <line x1="450" y1="568" x2="275" y2="568" stroke="#db2777" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-fc)"/>
+          <text x="362" y="562" text-anchor="middle" font-size="10" fill="#475569">14B: postMessage('FCM_BACKGROUND_SYNC')</text>
+
+          <line x1="450" y1="598" x2="95" y2="598" stroke="#db2777" stroke-width="1.8" marker-end="url(#arr-user)"/>
+          <text x="272" y="592" text-anchor="middle" font-size="10.5" fill="#0f172a">15. notificationclick → focus / navigate / openWindow(data.url)</text>
+
+          <!-- Actor Boxes (Bottom) -->
+          <rect x="10"   y="622" width="160" height="62" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="90"   y="637" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">AppBootstrap / Sync</text>
+          <text x="90"   y="650" text-anchor="middle" font-size="8.2" fill="#0369a1">useWaiter.ts · waiter.service.ts</text>
+          <text x="90"   y="662" text-anchor="middle" font-size="8.2" fill="#0369a1">api.client.ts · admin/api.service.ts</text>
+          <text x="90"   y="674" text-anchor="middle" font-size="8.2" fill="#0369a1">useRestaurantSync.ts</text>
+
+          <rect x="190"  y="622" width="160" height="62" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="270"  y="637" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">firebaseClient.ts</text>
+          <text x="270"  y="650" text-anchor="middle" font-size="8.2" fill="#1d4ed8">firebase.constants.ts</text>
+          <text x="270"  y="662" text-anchor="middle" font-size="8.2" fill="#1d4ed8">notificationSound.ts</text>
+          <text x="270"  y="674" text-anchor="middle" font-size="8.2" fill="#1d4ed8">notification.store.ts</text>
+
+          <rect x="370"  y="622" width="160" height="62" rx="8" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+          <text x="450"  y="644" text-anchor="middle" font-size="10" font-weight="700" fill="#be185d">firebase-messaging-sw.js</text>
+          <text x="450"  y="658" text-anchor="middle" font-size="8.2" fill="#be185d">Service Worker</text>
+          <text x="450"  y="670" text-anchor="middle" font-size="8.2" fill="#be185d">Background Push &amp; Click</text>
+
+          <rect x="550"  y="622" width="160" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <text x="630"  y="637" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">Routes &amp; Controllers</text>
+          <text x="630"  y="650" text-anchor="middle" font-size="8.2" fill="#047857">routes/index.ts · auth.middleware.ts</text>
+          <text x="630"  y="662" text-anchor="middle" font-size="8.2" fill="#047857">waiter.routes.ts / notification.routes.ts</text>
+          <text x="630"  y="674" text-anchor="middle" font-size="8.2" fill="#047857">waiter.controller.ts / notification.controller.ts</text>
+
+          <rect x="730"  y="622" width="160" height="62" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+          <text x="810"  y="637" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Notification Services</text>
+          <text x="810"  y="650" text-anchor="middle" font-size="8.2" fill="#0f766e">waiter.service.ts</text>
+          <text x="810"  y="662" text-anchor="middle" font-size="8.2" fill="#0f766e">notification.service.ts</text>
+          <text x="810"  y="674" text-anchor="middle" font-size="8.2" fill="#0f766e">firebaseNotification.service.ts · imageUrl.ts</text>
+
+          <rect x="910"  y="622" width="160" height="62" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+          <text x="990"  y="637" text-anchor="middle" font-size="10" font-weight="700" fill="#be123c">Models &amp; MySQL</text>
+          <text x="990"  y="650" text-anchor="middle" font-size="8.2" fill="#be123c">notification.model.ts · fcmToken.model.ts</text>
+          <text x="990"  y="662" text-anchor="middle" font-size="8.2" fill="#be123c">restaurant.model.ts · waiter.model.ts</text>
+          <text x="990"  y="674" text-anchor="middle" font-size="8.2" fill="#be123c">MySQL (notifications, fcm_tokens)</text>
+
+          <rect x="1090" y="622" width="160" height="62" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="1170" y="644" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Google FCM / Admin</text>
+          <text x="1170" y="658" text-anchor="middle" font-size="8.2" fill="#b45309">firebaseAdmin.ts</text>
+          <text x="1170" y="670" text-anchor="middle" font-size="8.2" fill="#b45309">Google Firebase Cloud Messaging</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 6. PHASE 2 SEQUENCE DIAGRAM (8 FILE LAYERS) -->
+    <div class="panel">
+      <h2>6. End-to-End Phase 2 Sequence Diagram (8 File Layers)</h2>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 1360 1760" style="width:100%;min-width:1080px;height:auto;display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="p2-arr-fe" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0284c7"/></marker>
+            <marker id="p2-arr-rt" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#059669"/></marker>
+            <marker id="p2-arr-sv" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#0d9488"/></marker>
+            <marker id="p2-arr-db" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#e11d48"/></marker>
+            <marker id="p2-arr-fc" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#d97706"/></marker>
+          </defs>
+
+          <!-- 8 Actor Boxes (Top) -->
+          <rect x="10"   y="10" width="150" height="66" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="85"   y="26" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">1. Frontend Trigger</text>
+          <text x="85"   y="40" text-anchor="middle" font-size="8.4" fill="#0369a1">useWaiter.ts · waiter.service.ts</text>
+          <text x="85"   y="53" text-anchor="middle" font-size="8.4" fill="#0369a1">api.client.ts</text>
+          <text x="85"   y="66" text-anchor="middle" font-size="8.4" fill="#0369a1">admin/services/api.service.ts</text>
+
+          <rect x="180"  y="10" width="150" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <text x="255"  y="26" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">2. Routes &amp; Auth</text>
+          <text x="255"  y="40" text-anchor="middle" font-size="8.4" fill="#047857">routes/index.ts · auth.middleware.ts</text>
+          <text x="255"  y="53" text-anchor="middle" font-size="8.4" fill="#047857">order.routes.ts · waiter.routes.ts</text>
+          <text x="255"  y="66" text-anchor="middle" font-size="8.4" fill="#047857">notification.routes.ts</text>
+
+          <rect x="350"  y="10" width="150" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <text x="425"  y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">3. Controllers</text>
+          <text x="425"  y="43" text-anchor="middle" font-size="8.4" fill="#047857">order.controller.ts</text>
+          <text x="425"  y="56" text-anchor="middle" font-size="8.4" fill="#047857">waiter.controller.ts</text>
+          <text x="425"  y="69" text-anchor="middle" font-size="8.4" fill="#047857">notification.controller.ts</text>
+
+          <rect x="520"  y="10" width="150" height="66" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+          <text x="595"  y="26" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">4. Domain &amp; Notif Svc</text>
+          <text x="595"  y="40" text-anchor="middle" font-size="8.2" fill="#0f766e">order.service.ts → orderWrite.ts</text>
+          <text x="595"  y="53" text-anchor="middle" font-size="8.2" fill="#0f766e">orderCreate.ts · orderUpdate.ts</text>
+          <text x="595"  y="66" text-anchor="middle" font-size="8.2" fill="#0f766e">waiter.service.ts · notification.service.ts</text>
+
+          <rect x="690"  y="10" width="150" height="66" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+          <text x="765"  y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">5. FCM Dispatch Svc</text>
+          <text x="765"  y="43" text-anchor="middle" font-size="8.5" fill="#0f766e">firebaseNotification.service.ts</text>
+          <text x="765"  y="56" text-anchor="middle" font-size="8.5" fill="#0f766e">imageUrl.ts (normalizeImageUrl)</text>
+          <text x="765"  y="69" text-anchor="middle" font-size="8.2" fill="#0f766e">enqueueWithGap(1.5s)</text>
+
+          <rect x="860"  y="10" width="150" height="66" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+          <text x="935"  y="26" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">6. Models &amp; MySQL</text>
+          <text x="935"  y="40" text-anchor="middle" font-size="8.3" fill="#be123c">restaurant.model.ts · waiter.model.ts</text>
+          <text x="935"  y="53" text-anchor="middle" font-size="8.3" fill="#be123c">notification.model.ts</text>
+          <text x="935"  y="66" text-anchor="middle" font-size="8.3" fill="#be123c">fcmToken.model.ts (MySQL)</text>
+
+          <rect x="1030" y="10" width="150" height="66" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="1105" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">7. Firebase Admin</text>
+          <text x="1105" y="43" text-anchor="middle" font-size="8.5" fill="#b45309">firebaseAdmin.ts</text>
+          <text x="1105" y="56" text-anchor="middle" font-size="8.5" fill="#b45309">sendFirebasePush()</text>
+          <text x="1105" y="69" text-anchor="middle" font-size="8.2" fill="#b45309">collectInvalidTokens()</text>
+
+          <rect x="1200" y="10" width="150" height="66" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="1275" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">8. Google FCM Cloud</text>
+          <text x="1275" y="46" text-anchor="middle" font-size="8.5" fill="#b45309">getMessaging()</text>
+          <text x="1275" y="60" text-anchor="middle" font-size="8.5" fill="#b45309">sendEachForMulticast()</text>
+
+          <!-- Lifelines -->
+          <line x1="85"   y1="76" x2="85"   y2="1684" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="255"  y1="76" x2="255"  y2="1684" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="425"  y1="76" x2="425"  y2="1684" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="595"  y1="76" x2="595"  y2="1684" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="765"  y1="76" x2="765"  y2="1684" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="935"  y1="76" x2="935"  y2="1684" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="1105" y1="76" x2="1105" y2="1684" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+          <line x1="1275" y1="76" x2="1275" y2="1684" stroke="#cbd5e1" stroke-dasharray="5,5" stroke-width="1.5"/>
+
+          <!-- SECTION A: CUSTOMER -> ADMIN (CALL WAITER) -->
+          <rect x="10" y="88" width="1340" height="22" rx="4" fill="#f0f9ff"/>
+          <text x="22" y="103" font-size="11" font-weight="700" fill="#0369a1">FLOW A — CUSTOMER SUMMONS WAITER (USER → ADMIN PUSH) [COMPLETE START-TO-END]</text>
+
+          <line x1="85" y1="132" x2="250" y2="132" stroke="#0284c7" stroke-width="1.8" marker-end="url(#p2-arr-fe)"/>
+          <text x="168" y="126" text-anchor="middle" font-size="9.2" fill="#0f172a">A1. WaiterModal → useWaiter → waiter.service → POST /waiter/call</text>
+
+          <line x1="255" y1="160" x2="420" y2="160" stroke="#059669" stroke-width="1.8" marker-end="url(#p2-arr-rt)"/>
+          <text x="338" y="154" text-anchor="middle" font-size="9.5" fill="#0f172a">A2. waiter.routes (optionalAuthenticate) → callWaiter()</text>
+
+          <line x1="425" y1="188" x2="590" y2="188" stroke="#059669" stroke-width="1.8" marker-end="url(#p2-arr-sv)"/>
+          <text x="508" y="182" text-anchor="middle" font-size="9.5" fill="#0f172a">A3. waiterService.callWaiter(table, userId, car, restId)</text>
+
+          <line x1="595" y1="216" x2="930" y2="216" stroke="#e11d48" stroke-width="1.6" marker-end="url(#p2-arr-db)"/>
+          <text x="762" y="210" text-anchor="middle" font-size="9.5" fill="#0f172a">A4. RestaurantModel.resolveRestaurantId() + WaiterModel.createWaiterCall() (+ VehicleModel)</text>
+
+          <line x1="595" y1="244" x2="930" y2="244" stroke="#e11d48" stroke-width="1.8" marker-end="url(#p2-arr-db)"/>
+          <text x="762" y="238" text-anchor="middle" font-size="9.4" fill="#0f172a">A5. notificationService.createNotification('ADMIN', 'Attendant Summoned', ..., 'waiter-call') → INSERT notifications</text>
+
+          <line x1="595" y1="274" x2="760" y2="274" stroke="#0d9488" stroke-width="1.8" marker-end="url(#p2-arr-sv)"/>
+          <text x="678" y="268" text-anchor="middle" font-size="9.4" fill="#0f172a">A6. sendToAdmins(title, msg, 'waiter-call', restId, { notificationId })</text>
+
+          <line x1="765" y1="302" x2="930" y2="302" stroke="#e11d48" stroke-width="1.8" marker-end="url(#p2-arr-db)"/>
+          <text x="848" y="296" text-anchor="middle" font-size="9.2" fill="#0f172a">A7. enqueueWithGap(1.5s) → FcmTokenModel.getAdminTokens() + branding</text>
+
+          <line x1="935" y1="330" x2="770" y2="330" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#p2-arr-sv)"/>
+          <text x="852" y="324" text-anchor="middle" font-size="9.2" fill="#475569">A8. Active ADMIN tokens[] + logoUrl + resolveNotificationUrl('/admin')</text>
+
+          <line x1="765" y1="358" x2="1100" y2="358" stroke="#d97706" stroke-width="1.8" marker-end="url(#p2-arr-fc)"/>
+          <text x="932" y="352" text-anchor="middle" font-size="9.4" fill="#0f172a">A9. sendFirebasePush(tokens, title, body, { target:'ADMIN', url:'/admin?restaurant=...', notificationId })</text>
+
+          <line x1="1105" y1="386" x2="1270" y2="386" stroke="#d97706" stroke-width="1.8" marker-end="url(#p2-arr-fc)"/>
+          <text x="1188" y="380" text-anchor="middle" font-size="9.4" fill="#0f172a">A10. sendEachForMulticast(webpush)</text>
+
+          <line x1="1275" y1="414" x2="1110" y2="414" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#p2-arr-fc)"/>
+          <text x="1192" y="408" text-anchor="middle" font-size="9.2" fill="#475569">A11. responses[] → collectInvalidTokens()</text>
+
+          <line x1="765" y1="442" x2="930" y2="442" stroke="#e11d48" stroke-width="1.6" marker-end="url(#p2-arr-db)"/>
+          <text x="848" y="436" text-anchor="middle" font-size="9.2" fill="#0f172a">A12. FcmTokenModel.removeTokens(invalidTokens)</text>
+
+          <line x1="1275" y1="472" x2="90" y2="472" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#p2-arr-fe)"/>
+          <text x="680" y="466" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0369a1">A13. Admin Browser: Tab Open (useRestaurantSync → showBrowserNotification + fetchWaiterRequests) | Tab Closed (SW → OS Popup + click /admin)</text>
+
+          <!-- SECTION B: ADMIN -> CUSTOMER (ACKNOWLEDGE) -->
+          <rect x="10" y="500" width="1340" height="22" rx="4" fill="#f5f3ff"/>
+          <text x="22" y="515" font-size="11" font-weight="700" fill="#6d28d9">FLOW B — ADMIN ACKNOWLEDGES / ATTENDS REQUEST (ADMIN → CUSTOMER PUSH) [COMPLETE START-TO-END]</text>
+
+          <line x1="85" y1="544" x2="250" y2="544" stroke="#0284c7" stroke-width="1.8" marker-end="url(#p2-arr-fe)"/>
+          <text x="168" y="538" text-anchor="middle" font-size="9.2" fill="#0f172a">B1. PATCH /notifications/:id/acknowledge</text>
+
+          <line x1="255" y1="572" x2="420" y2="572" stroke="#059669" stroke-width="1.8" marker-end="url(#p2-arr-rt)"/>
+          <text x="338" y="566" text-anchor="middle" font-size="9.2" fill="#0f172a">B2. notification.routes (auth + roles)</text>
+
+          <line x1="425" y1="600" x2="590" y2="600" stroke="#059669" stroke-width="1.8" marker-end="url(#p2-arr-sv)"/>
+          <text x="508" y="594" text-anchor="middle" font-size="9.2" fill="#0f172a">B3. acknowledgeNotification(id)</text>
+
+          <line x1="595" y1="628" x2="930" y2="628" stroke="#e11d48" stroke-width="1.6" marker-end="url(#p2-arr-db)"/>
+          <text x="762" y="622" text-anchor="middle" font-size="9.2" fill="#0f172a">B4. NotificationModel.findById/markAsRead + resolveAckTargetUser() / WaiterModel.updateStatus()</text>
+
+          <line x1="595" y1="656" x2="930" y2="656" stroke="#e11d48" stroke-width="1.8" marker-end="url(#p2-arr-db)"/>
+          <text x="762" y="650" text-anchor="middle" font-size="9.2" fill="#0f172a">B5. createNotification(targetUser, 'Request Marked as Done', body, 'MESSAGE') → INSERT notifications</text>
+
+          <line x1="595" y1="684" x2="760" y2="684" stroke="#0d9488" stroke-width="1.8" marker-end="url(#p2-arr-sv)"/>
+          <text x="678" y="678" text-anchor="middle" font-size="9.2" fill="#0f172a">B6. sendToUser(targetUser, ...)</text>
+
+          <line x1="765" y1="712" x2="930" y2="712" stroke="#e11d48" stroke-width="1.8" marker-end="url(#p2-arr-db)"/>
+          <text x="848" y="706" text-anchor="middle" font-size="9.2" fill="#0f172a">B7. getUserTokens(userId) + branding</text>
+
+          <line x1="935" y1="740" x2="770" y2="740" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#p2-arr-sv)"/>
+          <text x="852" y="734" text-anchor="middle" font-size="9.2" fill="#475569">B8. tokens[] + logoUrl + url</text>
+
+          <line x1="765" y1="768" x2="1100" y2="768" stroke="#d97706" stroke-width="1.8" marker-end="url(#p2-arr-fc)"/>
+          <text x="932" y="762" text-anchor="middle" font-size="9.2" fill="#0f172a">B9. sendFirebasePush(tokens, title, body, { target:'USER', type:'MESSAGE', url:'/notifications' })</text>
+
+          <line x1="1105" y1="796" x2="1270" y2="796" stroke="#d97706" stroke-width="1.8" marker-end="url(#p2-arr-fc)"/>
+          <text x="1188" y="790" text-anchor="middle" font-size="9.2" fill="#0f172a">B10. sendEachForMulticast()</text>
+
+          <line x1="1275" y1="824" x2="1110" y2="824" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#p2-arr-fc)"/>
+          <text x="1192" y="818" text-anchor="middle" font-size="9.2" fill="#475569">B11. collectInvalidTokens()</text>
+
+          <line x1="765" y1="852" x2="930" y2="852" stroke="#e11d48" stroke-width="1.6" marker-end="url(#p2-arr-db)"/>
+          <text x="848" y="846" text-anchor="middle" font-size="9.2" fill="#0f172a">B12. removeTokens(invalidTokens)</text>
+
+          <line x1="1275" y1="882" x2="90" y2="882" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#p2-arr-fe)"/>
+          <text x="680" y="876" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0369a1">B13. Customer Browser: Tab Open (AppBootstrap → handleFirebasePush + notification.store) | Tab Closed (SW OS Popup → /notifications)</text>
+
+          <!-- SECTION C: ORDER STATUS FLOW -->
+          <rect x="10" y="912" width="1340" height="22" rx="4" fill="#ecfdf5"/>
+          <text x="22" y="927" font-size="11" font-weight="700" fill="#047857">FLOW C — ORDER STATUS UPDATE (ADMIN / KITCHEN → CUSTOMER + ADMIN PUSH) [COMPLETE START-TO-END]</text>
+
+          <line x1="85" y1="956" x2="250" y2="956" stroke="#0284c7" stroke-width="1.8" marker-end="url(#p2-arr-fe)"/>
+          <text x="168" y="950" text-anchor="middle" font-size="9.2" fill="#0f172a">C1. PATCH /orders/:id/status</text>
+
+          <line x1="255" y1="984" x2="420" y2="984" stroke="#059669" stroke-width="1.8" marker-end="url(#p2-arr-rt)"/>
+          <text x="338" y="978" text-anchor="middle" font-size="9.2" fill="#0f172a">C2. order.routes (auth + roles)</text>
+
+          <line x1="425" y1="1012" x2="590" y2="1012" stroke="#059669" stroke-width="1.8" marker-end="url(#p2-arr-sv)"/>
+          <text x="508" y="1006" text-anchor="middle" font-size="9.2" fill="#0f172a">C3. orderController.updateStatus()</text>
+
+          <line x1="595" y1="1040" x2="930" y2="1040" stroke="#e11d48" stroke-width="1.6" marker-end="url(#p2-arr-db)"/>
+          <text x="762" y="1034" text-anchor="middle" font-size="9.2" fill="#0f172a">C4. orderUpdate: UPDATE orders (+ reward_transactions) → getOrderById()</text>
+
+          <line x1="595" y1="1068" x2="930" y2="1068" stroke="#e11d48" stroke-width="1.8" marker-end="url(#p2-arr-db)"/>
+          <text x="762" y="1062" text-anchor="middle" font-size="9.2" fill="#0f172a">C5. createNotification(userId, 'order') [+ notifyAdmins()] → INSERT notifications</text>
+
+          <line x1="595" y1="1096" x2="760" y2="1096" stroke="#0d9488" stroke-width="1.8" marker-end="url(#p2-arr-sv)"/>
+          <text x="678" y="1090" text-anchor="middle" font-size="9.2" fill="#0f172a">C6. sendToUser() / sendToAdmins()</text>
+
+          <line x1="765" y1="1124" x2="930" y2="1124" stroke="#e11d48" stroke-width="1.8" marker-end="url(#p2-arr-db)"/>
+          <text x="848" y="1118" text-anchor="middle" font-size="9.2" fill="#0f172a">C7. getUser/AdminTokens() + branding</text>
+
+          <line x1="935" y1="1152" x2="770" y2="1152" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#p2-arr-sv)"/>
+          <text x="852" y="1146" text-anchor="middle" font-size="9.2" fill="#475569">C8. tokens[] + logoUrl + url</text>
+
+          <line x1="765" y1="1180" x2="1100" y2="1180" stroke="#d97706" stroke-width="1.8" marker-end="url(#p2-arr-fc)"/>
+          <text x="932" y="1174" text-anchor="middle" font-size="9.2" fill="#0f172a">C9. sendFirebasePush(tokens, title, body, { target, type:'order', url })</text>
+
+          <line x1="1105" y1="1208" x2="1270" y2="1208" stroke="#d97706" stroke-width="1.8" marker-end="url(#p2-arr-fc)"/>
+          <text x="1188" y="1202" text-anchor="middle" font-size="9.2" fill="#0f172a">C10. sendEachForMulticast()</text>
+
+          <line x1="1275" y1="1236" x2="1110" y2="1236" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#p2-arr-fc)"/>
+          <text x="1192" y="1230" text-anchor="middle" font-size="9.2" fill="#475569">C11. collectInvalidTokens()</text>
+
+          <line x1="765" y1="1264" x2="930" y2="1264" stroke="#e11d48" stroke-width="1.6" marker-end="url(#p2-arr-db)"/>
+          <text x="848" y="1258" text-anchor="middle" font-size="9.2" fill="#0f172a">C12. removeTokens(invalidTokens)</text>
+
+          <line x1="1275" y1="1294" x2="90" y2="1294" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#p2-arr-fe)"/>
+          <text x="680" y="1288" text-anchor="middle" font-size="9.4" font-weight="700" fill="#0369a1">C13. Browser Delivery: Customer (AppBootstrap → /order-tracking) | Admin on Cancel/Done (useRestaurantSync → /admin) | Closed Tab (SW OS Popup)</text>
+
+          <!-- SECTION D: SHARED PERSISTENCE & FCM DISPATCH -->
+          <rect x="10" y="1322" width="1340" height="22" rx="4" fill="#f1f5f9"/>
+          <text x="22" y="1337" font-size="11" font-weight="700" fill="#334155">SHARED PIPELINE — DB PERSISTENCE, TOKEN LOOKUP &amp; FCM MULTICAST DISPATCH</text>
+
+          <line x1="595" y1="1368" x2="930" y2="1368" stroke="#e11d48" stroke-width="1.8" marker-end="url(#p2-arr-db)"/>
+          <text x="762" y="1362" text-anchor="middle" font-size="9.8" fill="#0f172a">10A. NotificationModel.createNotification() → INSERT INTO notifications (id, user_id, title, message, type, restaurant_id)</text>
+
+          <line x1="595" y1="1398" x2="760" y2="1398" stroke="#0d9488" stroke-width="1.8" marker-end="url(#p2-arr-sv)"/>
+          <text x="678" y="1392" text-anchor="middle" font-size="9.5" fill="#0f172a">10B. sendToAdmins() or sendToUser()</text>
+
+          <line x1="765" y1="1426" x2="930" y2="1426" stroke="#e11d48" stroke-width="1.8" marker-end="url(#p2-arr-db)"/>
+          <text x="848" y="1420" text-anchor="middle" font-size="9.5" fill="#0f172a">10C. enqueueWithGap(1.5s) → FcmTokenModel.getAdmin/UserTokens()</text>
+
+          <line x1="935" y1="1454" x2="770" y2="1454" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#p2-arr-sv)"/>
+          <text x="852" y="1448" text-anchor="middle" font-size="9.5" fill="#475569">10D. Return active FCM token list[]</text>
+
+          <line x1="765" y1="1482" x2="930" y2="1482" stroke="#0d9488" stroke-width="1.5" marker-end="url(#p2-arr-db)"/>
+          <text x="848" y="1476" text-anchor="middle" font-size="9.5" fill="#0f172a">10E. getRestaurantBranding() → RestaurantModel + imageUrl.ts</text>
+
+          <line x1="765" y1="1512" x2="1100" y2="1512" stroke="#d97706" stroke-width="1.8" marker-end="url(#p2-arr-fc)"/>
+          <text x="932" y="1506" text-anchor="middle" font-size="9.5" fill="#0f172a">11A. resolveNotificationUrl() (/order-tracking?id=... or /admin) → sendFirebasePush(tokens, title, body, data)</text>
+
+          <line x1="1105" y1="1542" x2="1270" y2="1542" stroke="#d97706" stroke-width="1.8" marker-end="url(#p2-arr-fc)"/>
+          <text x="1188" y="1536" text-anchor="middle" font-size="9.5" fill="#0f172a">11B. sendEachForMulticast(webpush)</text>
+
+          <line x1="1275" y1="1572" x2="1110" y2="1572" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#p2-arr-fc)"/>
+          <text x="1192" y="1566" text-anchor="middle" font-size="9.5" fill="#475569">12A. successCount / responses[]</text>
+
+          <line x1="1105" y1="1602" x2="770" y2="1602" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#p2-arr-sv)"/>
+          <text x="938" y="1596" text-anchor="middle" font-size="9.5" fill="#475569">12B. collectInvalidTokens() returns invalidTokens[]</text>
+
+          <line x1="765" y1="1632" x2="930" y2="1632" stroke="#e11d48" stroke-width="1.6" marker-end="url(#p2-arr-db)"/>
+          <text x="848" y="1626" text-anchor="middle" font-size="9.5" fill="#0f172a">12C. FcmTokenModel.removeTokens(invalidTokens)</text>
+
+          <line x1="1275" y1="1662" x2="90" y2="1662" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#p2-arr-fe)"/>
+          <text x="680" y="1656" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">13. FCM delivers push to target browser → Phase 3 (AppBootstrap.tsx / useRestaurantSync.ts / firebase-messaging-sw.js)</text>
+
+          <!-- 8 Actor Boxes (Bottom) -->
+          <rect x="10"   y="1684" width="150" height="62" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="85"   y="1700" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">1. Frontend Trigger</text>
+          <text x="85"   y="1713" text-anchor="middle" font-size="8" fill="#0369a1">useWaiter.ts · waiter.service.ts</text>
+          <text x="85"   y="1725" text-anchor="middle" font-size="8" fill="#0369a1">api.client.ts</text>
+          <text x="85"   y="1737" text-anchor="middle" font-size="8" fill="#0369a1">admin/services/api.service.ts</text>
+
+          <rect x="180"  y="1684" width="150" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <text x="255"  y="1700" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">2. Routes &amp; Auth</text>
+          <text x="255"  y="1713" text-anchor="middle" font-size="8" fill="#047857">routes/index.ts · auth.middleware.ts</text>
+          <text x="255"  y="1725" text-anchor="middle" font-size="8" fill="#047857">order.routes.ts · waiter.routes.ts</text>
+          <text x="255"  y="1737" text-anchor="middle" font-size="8" fill="#047857">notification.routes.ts</text>
+
+          <rect x="350"  y="1684" width="150" height="62" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <text x="425"  y="1700" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">3. Controllers</text>
+          <text x="425"  y="1713" text-anchor="middle" font-size="8.2" fill="#047857">order.controller.ts</text>
+          <text x="425"  y="1725" text-anchor="middle" font-size="8.2" fill="#047857">waiter.controller.ts</text>
+          <text x="425"  y="1737" text-anchor="middle" font-size="8.2" fill="#047857">notification.controller.ts</text>
+
+          <rect x="520"  y="1684" width="150" height="62" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+          <text x="595"  y="1700" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">4. Domain &amp; Notif Svc</text>
+          <text x="595"  y="1713" text-anchor="middle" font-size="8" fill="#0f766e">order.service.ts → orderWrite.ts</text>
+          <text x="595"  y="1725" text-anchor="middle" font-size="8" fill="#0f766e">orderCreate.ts · orderUpdate.ts</text>
+          <text x="595"  y="1737" text-anchor="middle" font-size="8" fill="#0f766e">waiter.service.ts · notification.service.ts</text>
+
+          <rect x="690"  y="1684" width="150" height="62" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+          <text x="765"  y="1702" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">5. FCM Dispatch Svc</text>
+          <text x="765"  y="1716" text-anchor="middle" font-size="8.2" fill="#0f766e">firebaseNotification.service.ts</text>
+          <text x="765"  y="1729" text-anchor="middle" font-size="8.2" fill="#0f766e">imageUrl.ts · enqueueWithGap</text>
+
+          <rect x="860"  y="1684" width="150" height="62" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+          <text x="935"  y="1700" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">6. Models &amp; MySQL</text>
+          <text x="935"  y="1713" text-anchor="middle" font-size="8" fill="#be123c">restaurant.model.ts · waiter.model.ts</text>
+          <text x="935"  y="1725" text-anchor="middle" font-size="8" fill="#be123c">notification.model.ts</text>
+          <text x="935"  y="1737" text-anchor="middle" font-size="8" fill="#be123c">fcmToken.model.ts</text>
+
+          <rect x="1030" y="1684" width="150" height="62" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="1105" y="1702" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">7. Firebase Admin</text>
+          <text x="1105" y="1716" text-anchor="middle" font-size="8.2" fill="#b45309">firebaseAdmin.ts</text>
+          <text x="1105" y="1729" text-anchor="middle" font-size="8.2" fill="#b45309">sendFirebasePush()</text>
+
+          <rect x="1200" y="1684" width="150" height="62" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="1275" y="1702" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">8. Google FCM Cloud</text>
+          <text x="1275" y="1716" text-anchor="middle" font-size="8.2" fill="#b45309">getMessaging()</text>
+          <text x="1275" y="1729" text-anchor="middle" font-size="8.2" fill="#b45309">sendEachForMulticast()</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
