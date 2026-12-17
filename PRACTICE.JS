@@ -1,10 +1,10 @@
-const products = [
-  { id: "p1", name: "Mechanical Keyboard", category: "electronics", price: 120, rating: 4.7, inStock: true,  tags: ["wireless", "rgb"] },
-  { id: "p2", name: "Ergonomic Mouse",     category: "electronics", price: 65,  rating: 4.5, inStock: true,  tags: ["wireless"] },
-  { id: "p3", name: "Standing Desk",       category: "furniture",   price: 450, rating: 4.8, inStock: false, tags: ["office"] },
-  { id: "p4", name: "USB-C Hub",           category: "electronics", price: 45,  rating: 4.1, inStock: true,  tags: ["portable"] },
-  { id: "p5", name: "Desk Lamp",           category: "furniture",   price: 55,  rating: 4.6, inStock: true,  tags: ["led", "office"] },
-];
+// const products = [
+//   { id: "p1", name: "Mechanical Keyboard", category: "electronics", price: 120, rating: 4.7, inStock: true,  tags: ["wireless", "rgb"] },
+//   { id: "p2", name: "Ergonomic Mouse",     category: "electronics", price: 65,  rating: 4.5, inStock: true,  tags: ["wireless"] },
+//   { id: "p3", name: "Standing Desk",       category: "furniture",   price: 450, rating: 4.8, inStock: false, tags: ["office"] },
+//   { id: "p4", name: "USB-C Hub",           category: "electronics", price: 45,  rating: 4.1, inStock: true,  tags: ["portable"] },
+//   { id: "p5", name: "Desk Lamp",           category: "furniture",   price: 55,  rating: 4.6, inStock: true,  tags: ["led", "office"] },
+// ];
 
 // function filterProducts(items, criteria = {}) {
 //   const {
@@ -78,28 +78,28 @@ EXECUTION ORDER RULE:
   4. Repeat step 2 & 3 (browser may repaint between macrotasks).
 */
 
-const EMPLOYEES_API = "http://localhost:5000/api/employees";
-function demonstrateEventLoop(){
-    console.log("1. start fetching");
-    setTimeout(()=> {
-        console.log("4. Macrotask setTimeOut");
-    },0);
-    Promise.resolve().then(()=>{
-        console.log("4. MacroTask");
+// const EMPLOYEES_API = "http://localhost:5000/api/employees";
+// function demonstrateEventLoop(){
+//     console.log("1. start fetching");
+//     setTimeout(()=> {
+//         console.log("4. Macrotask setTimeOut");
+//     },0);
+//     Promise.resolve().then(()=>{
+//         console.log("4. MacroTask");
         
-    },0);
-    Promise.resolve().then(()=>{
-        console.log("3. microtask");
+//     },0);
+//     Promise.resolve().then(()=>{
+//         console.log("3. microtask");
         
-    });
-    fetch(EMPLOYEES_API).then((res)=>res.json()).then(({data})=>{
-        console.log( `5. [Async Microtask] Loaded ${data.employees.length} employees across ${data.departments.length} departments`);
-    }).catch((err)=> {
-        console.log("[Async Microtask] API unreachable ");
+//     });
+//     fetch(EMPLOYEES_API).then((res)=>res.json()).then(({data})=>{
+//         console.log( `5. [Async Microtask] Loaded ${data.employees.length} employees across ${data.departments.length} departments`);
+//     }).catch((err)=> {
+//         console.log("[Async Microtask] API unreachable ");
         
-    })
-}
-demonstrateEventLoop()
+//     })
+// }
+// demonstrateEventLoop()
 // function demonstrateEventLoop() {
 //   console.log("1. [Sync] Start fetching employees");
 
@@ -481,3 +481,55 @@ demonstrateEventLoop()
 // if (typeof window === "undefined") {
 //   console.log("Built Employees API URL:", buildEmployeesUrl({ search: "dev", department: "engineering" }));
 // }
+
+
+// function twoSum(arr, target) {
+//     let map = new Map();
+
+//     for (let i = 0; i < arr.length; i++) {
+
+//         let complement = target - arr[i];
+
+//         if (map.has(complement)) {
+//             return [map.get(complement), i];
+//         }
+
+//         map.set(arr[i], i);
+//     }
+
+//     return [];
+// }
+
+// let arr = [2, 7, 8, 12];
+// let target = 9;
+
+// console.log(twoSum(arr, target)); 
+ 
+// function twoSum(arr, target){
+//     let map = new Map();
+//     for(i=0;i<arr.length;i++){
+//         let complement = target-arr[i];
+//         if(map.has(complement)){
+//             return [map.get(complement),i];
+//         }
+//         map.set(arr[i],i);
+//     } 
+//     return [];
+// }
+// let arr = [2,7,8,12];
+// let target = 9;
+
+function twoSum(arr,target){
+    let map = new Map();
+    for(i=0;i<arr.length;i++){
+        let complement = target -arr[i];
+        if(map.has(complement)){
+            return [map.get(complement), i];
+        }
+        map.set(arr[i],i);
+    } 
+    return [];
+}
+
+let arr = [3, 2, 4, 6, 5];
+let target = 10;

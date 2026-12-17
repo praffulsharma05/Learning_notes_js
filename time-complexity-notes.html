@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Complexity — Concise Notes &amp; Use Cases</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --green: #15803d;
+      --lime: #4d7c0f;
+      --yellow: #a16207;
+      --orange: #c2410c;
+      --red: #b91c1c;
+      --purple: #7e22ce;
+      --code-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.25rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #0284c7, #4f46e5, #7e22ce);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 0.4rem;
+      font-size: 1rem;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    nav.toc a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    nav.toc a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    section {
+      margin-bottom: 2.5rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 1rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 1.2em;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .b-green { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+    .b-lime { background: rgba(163, 230, 53, 0.15); color: var(--lime); }
+    .b-yellow { background: rgba(250, 204, 21, 0.15); color: var(--yellow); }
+    .b-orange { background: rgba(251, 146, 60, 0.15); color: var(--orange); }
+    .b-red { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+    .b-purple { background: rgba(192, 132, 252, 0.15); color: var(--purple); }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: #1e293b;
+      margin-top: 0.65rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      color: #0369a1;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
+    ul.clean {
+      list-style: none;
+      margin-top: 0.5rem;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 1.1rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.93rem;
+    }
+
+    ul.clean li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    /* Interactive Simulator */
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .sim-controls input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--accent);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 120px;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.88rem;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: var(--code-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .bar-val {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.72rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-2);
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(15, 23, 42, 0.03); }
+
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .case-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      gap: 0.5rem;
+    }
+
+    .case-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    .note-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 0.8rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 600px) {
+      .bar-row { grid-template-columns: 85px 1fr 90px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Time Complexity — Concise Notes</h1>
+    </header>
+
+    <nav class="toc">
+      <a href="#basics">1. Core Idea</a>
+      <a href="#growth">2. Growth Simulator</a>
+      <a href="#classes">3. All Complexity Classes</a>
+      <a href="#rules">4. Calculation Rules</a>
+      <a href="#tricky">5. Tricky &amp; Special Cases</a>
+      <a href="#ds">6. Data Structures</a>
+      <a href="#cheatsheet">7. Input Size Guide</a>
+    </nav>
+
+    <!-- 1. CORE IDEA -->
+    <section id="basics">
+      <h2>1. Core Idea</h2>
+      <div class="card">
+        <p>
+          Time complexity measures <strong>how fast operations grow</strong> as input size <code>n</code> increases (not wall-clock seconds).
+        </p>
+        <div class="grid-3" style="margin-top: 0.85rem;">
+          <div style="background: var(--code-bg); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border);">
+            <span class="badge b-green">Big-O: O(...)</span>
+            <p class="muted" style="margin-top: 0.35rem;"><strong>Worst case</strong> (upper bound). Standard in interviews.</p>
+          </div>
+          <div style="background: var(--code-bg); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border);">
+            <span class="badge b-yellow">Big-Θ: Θ(...)</span>
+            <p class="muted" style="margin-top: 0.35rem;"><strong>Exact bound</strong> (best = worst growth rate).</p>
+          </div>
+          <div style="background: var(--code-bg); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border);">
+            <span class="badge b-purple">Big-Ω: Ω(...)</span>
+            <p class="muted" style="margin-top: 0.35rem;"><strong>Best case</strong> (lower bound).</p>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>Simplification Rules:</strong>
+          Drop constants (<code>O(2n)</code> → <code>O(n)</code>, <code>O(500)</code> → <code>O(1)</code>) and lower-order terms (<code>O(n² + n)</code> → <code>O(n²)</code>).
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GROWTH SIMULATOR -->
+    <section id="growth">
+      <h2>2. Growth Simulator (Fastest → Slowest)</h2>
+      <div class="card">
+        <div class="sim-controls">
+          <label for="nRange"><strong>Input size <code>n</code> = <span id="nVal">16</span></strong></label>
+          <input type="range" id="nRange" min="1" max="50" value="16" />
+        </div>
+        <div id="bars"></div>
+      </div>
+    </section>
+
+    <!-- 3. ALL COMPLEXITY CLASSES -->
+    <section id="classes">
+      <h2>3. All Complexity Classes &amp; Use Cases</h2>
+      <div class="grid-2">
+
+        <div class="case-card">
+          <div>
+            <div class="case-header">
+              <span class="case-title">Constant Time</span>
+              <span class="badge b-green">O(1)</span>
+            </div>
+            <p class="muted">Same time regardless of input size <code>n</code>.</p>
+            <ul class="clean">
+              <li>Array access by index: <code>arr[5]</code></li>
+              <li>Hash Map / Set <code>get</code>, <code>set</code>, <code>has</code></li>
+              <li>Stack <code>push</code> / <code>pop</code>, Math formulas (<code>n*(n+1)/2</code>)</li>
+            </ul>
+          </div>
+          <pre><code>function getFirst(arr) {
+  return arr[0]; // 1 step always
+}</code></pre>
+        </div>
+
+        <div class="case-card">
+          <div>
+            <div class="case-header">
+              <span class="case-title">Logarithmic Time</span>
+              <span class="badge b-green">O(log n)</span>
+            </div>
+            <p class="muted">Input is <strong>halved</strong> (or divided by k) at each step.</p>
+            <ul class="clean">
+              <li>Binary Search on a sorted array</li>
+              <li>Balanced BST (AVL / Red-Black) search/insert</li>
+              <li>Fast exponentiation (<code>xⁿ</code> by squaring)</li>
+              <li>Loops with <code>i *= 2</code> or <code>i /= 2</code></li>
+            </ul>
+          </div>
+          <pre><code>let i = 1;
+while (i &lt; n) {
+  i *= 2; // 1, 2, 4, 8 ... log2(n) steps
+}</code></pre>
+        </div>
+
+        <div class="case-card">
+          <div>
+            <div class="case-header">
+              <span class="case-title">Square Root Time</span>
+              <span class="badge b-lime">O(√n)</span>
+            </div>
+            <p class="muted">Loop stops when <code>i * i &lt;= n</code>.</p>
+            <ul class="clean">
+              <li>Checking if a number is prime</li>
+              <li>Finding all divisors of <code>n</code></li>
+              <li>Jump Search, Sieve optimizations</li>
+            </ul>
+          </div>
+          <pre><code>function isPrime(n) {
+  for (let i = 2; i * i &lt;= n; i++) {
+    if (n % i === 0) return false;
+  }
+  return n &gt; 1;
+}</code></pre>
+        </div>
+
+        <div class="case-card">
+          <div>
+            <div class="case-header">
+              <span class="case-title">Linear Time</span>
+              <span class="badge b-lime">O(n)</span>
+            </div>
+            <p class="muted">Work grows directly in proportion to <code>n</code>.</p>
+            <ul class="clean">
+              <li>Single loop over an array / Linear search</li>
+              <li>Two Pointers &amp; Sliding Window</li>
+              <li>Kadane's max subarray, Prefix Sum</li>
+              <li>Tree traversal (DFS / BFS)</li>
+            </ul>
+          </div>
+          <pre><code>function findMax(arr) {
+  let max = -Infinity;
+  for (const x of arr) max = Math.max(max, x);
+  return max;
+}</code></pre>
+        </div>
+
+        <div class="case-card">
+          <div>
+            <div class="case-header">
+              <span class="case-title">Linearithmic Time</span>
+              <span class="badge b-yellow">O(n log n)</span>
+            </div>
+            <p class="muted">Divide into halves (<code>log n</code>) and process all <code>n</code> items at each level.</p>
+            <ul class="clean">
+              <li>Efficient sorting: Merge Sort, Quick Sort (avg), Heap Sort</li>
+              <li><code>arr.sort()</code> in JavaScript</li>
+              <li>Sorting + Binary Search for each element</li>
+            </ul>
+          </div>
+          <pre><code>// Merge sort splits log(n) times
+// and merges n elements per level → O(n log n)
+arr.sort((a, b) =&gt; a - b);</code></pre>
+        </div>
+
+        <div class="case-card">
+          <div>
+            <div class="case-header">
+              <span class="case-title">Quadratic Time</span>
+              <span class="badge b-orange">O(n²)</span>
+            </div>
+            <p class="muted">For every item, you loop over all (or remaining) items.</p>
+            <ul class="clean">
+              <li>Nested loops (comparing all pairs)</li>
+              <li>Bubble, Selection, Insertion Sort</li>
+              <li>2D Grid traversal of size <code>n × n</code></li>
+            </ul>
+          </div>
+          <pre><code>for (let i = 0; i &lt; n; i++) {
+  for (let j = i + 1; j &lt; n; j++) {
+    // n*(n-1)/2 pairs → still O(n²)
+  }
+}</code></pre>
+        </div>
+
+        <div class="case-card">
+          <div>
+            <div class="case-header">
+              <span class="case-title">Cubic Time</span>
+              <span class="badge b-orange">O(n³)</span>
+            </div>
+            <p class="muted">Three nested loops over <code>n</code>.</p>
+            <ul class="clean">
+              <li>Naive matrix multiplication</li>
+              <li>Floyd-Warshall (all-pairs shortest path)</li>
+              <li>3Sum brute force (all triplets)</li>
+            </ul>
+          </div>
+          <pre><code>for (let i = 0; i &lt; n; i++)
+  for (let j = 0; j &lt; n; j++)
+    for (let k = 0; k &lt; n; k++)
+      doWork();</code></pre>
+        </div>
+
+        <div class="case-card">
+          <div>
+            <div class="case-header">
+              <span class="case-title">Exponential Time</span>
+              <span class="badge b-red">O(2ⁿ)</span>
+            </div>
+            <p class="muted">Work doubles with every +1 added to <code>n</code>.</p>
+            <ul class="clean">
+              <li>Naive recursive Fibonacci</li>
+              <li>Generating all subsets (Power Set)</li>
+              <li>Backtracking (include / exclude each item)</li>
+            </ul>
+          </div>
+          <pre><code>function fib(n) {
+  if (n &lt;= 1) return n;
+  return fib(n - 1) + fib(n - 2); // 2 branches
+}</code></pre>
+        </div>
+
+        <div class="case-card">
+          <div>
+            <div class="case-header">
+              <span class="case-title">Factorial Time</span>
+              <span class="badge b-red">O(n!)</span>
+            </div>
+            <p class="muted">Explodes almost immediately (<code>12! ≈ 479 million</code>).</p>
+            <ul class="clean">
+              <li>Generating all permutations of a string/array</li>
+              <li>Brute-force Traveling Salesman Problem</li>
+              <li>N-Queens (upper bound without pruning)</li>
+            </ul>
+          </div>
+          <pre><code>function permute(n) {
+  if (n &lt;= 1) return;
+  for (let i = 0; i &lt; n; i++) permute(n - 1);
+}</code></pre>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. CALCULATION RULES -->
+    <section id="rules">
+      <h2>4. How to Calculate Complexity (4 Core Rules)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size: 1rem; color: var(--accent);">Rule 1: Sequential Steps → ADD</h3>
+          <p class="muted">One loop after another? Add them and keep the larger one.</p>
+          <pre><code>for (let i = 0; i &lt; n; i++) {}     // O(n)
+for (let j = 0; j &lt; n * n; j++) {} // O(n²)
+// Total: O(n + n²) → O(n²)</code></pre>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1rem; color: var(--accent);">Rule 2: Nested Steps → MULTIPLY</h3>
+          <p class="muted">One loop inside another? Multiply their iterations.</p>
+          <pre><code>for (let i = 0; i &lt; n; i++) {       // n times
+  for (let j = 1; j &lt; n; j *= 2) {} // log(n) times
+}
+// Total: O(n log n)</code></pre>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1rem; color: var(--accent);">Rule 3: Different Inputs → KEEP BOTH</h3>
+          <p class="muted">Never merge two independent variables <code>a</code> and <code>b</code> into <code>n</code>.</p>
+          <pre><code>// Sequential on A and B → O(a + b)
+for (const x of arrA) {}
+for (const y of arrB) {}
+
+// Nested on A and B → O(a * b)
+for (const x of arrA)
+  for (const y of arrB) {}</code></pre>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 1rem; color: var(--accent);">Rule 4: Recursion → Branches<sup>Depth</sup></h3>
+          <p class="muted">Count total nodes in the recursion tree, or <code>states × work per state</code> if memoized.</p>
+          <pre><code>// 1 branch, depth n        → O(n)   (factorial)
+// 1 branch, depth log(n)   → O(log n) (binary search)
+// 2 branches, depth n      → O(2ⁿ)  (naive fib)
+// Memoized fib (n states)  → O(n)</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TRICKY & SPECIAL USE CASES -->
+    <section id="tricky">
+      <h2>5. Tricky &amp; Special Use Cases (Common Traps)</h2>
+      <div class="grid-2">
+
+        <div class="card">
+          <div class="case-header">
+            <span class="case-title">1. Amortized Time</span>
+            <span class="badge b-green">O(1) amortized</span>
+          </div>
+          <p class="muted">
+            An operation is occasionally expensive (e.g., dynamic array resize takes <code>O(n)</code>),
+            but happens rarely enough that the <strong>average per operation</strong> is <code>O(1)</code>.
+          </p>
+          <p class="muted" style="margin-top: 0.4rem;">
+            <strong>Monotonic Stack / Sliding Window:</strong> A <code>while</code> inside a <code>for</code> loop is still
+            <code>O(n)</code> total if each element is pushed once and popped at most once.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="case-header">
+            <span class="case-title">2. Hidden Loop in Built-in Methods</span>
+            <span class="badge b-orange">Watch out!</span>
+          </div>
+          <p class="muted">In JS, many built-ins are <code>O(n)</code> under the hood:</p>
+          <ul class="clean">
+            <li><code>arr.shift()</code> / <code>arr.unshift()</code> → <code>O(n)</code> (shifts all elements)</li>
+            <li><code>arr.slice()</code> / <code>arr.splice()</code> / <code>arr.indexOf()</code> → <code>O(n)</code></li>
+            <li><code>str += ch</code> in a loop → can be <code>O(n²)</code>; use <code>parts.push(ch)</code> + <code>parts.join("")</code> for <code>O(n)</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="case-header">
+            <span class="case-title">3. Graph Algorithms</span>
+            <span class="badge b-yellow">O(V + E) / O(E log V)</span>
+          </div>
+          <p class="muted">Graphs have two inputs: Vertices (<code>V</code>) and Edges (<code>E</code>).</p>
+          <ul class="clean">
+            <li><strong>BFS / DFS (Adjacency List):</strong> <code>O(V + E)</code></li>
+            <li><strong>BFS / DFS (Adjacency Matrix):</strong> <code>O(V²)</code></li>
+            <li><strong>Dijkstra (Min-Heap):</strong> <code>O((V + E) log V)</code></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="case-header">
+            <span class="case-title">4. String / Array Comparisons</span>
+            <span class="badge b-yellow">O(n · L)</span>
+          </div>
+          <p class="muted">
+            Sorting <code>n</code> strings of max length <code>L</code> is NOT just <code>O(n log n)</code>.
+            Comparing two strings takes <code>O(L)</code>, so sorting takes <code>O(n · L log n)</code>.
+            Hashing a string of length <code>L</code> for a Map key also takes <code>O(L)</code>.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 6. DATA STRUCTURES -->
+    <section id="ds">
+      <h2>6. Data Structures Complexity (Average vs Worst)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data Structure</th>
+              <th>Access</th>
+              <th>Search</th>
+              <th>Insert</th>
+              <th>Delete</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Array</strong></td>
+              <td><span class="badge b-green">O(1)</span></td>
+              <td><span class="badge b-lime">O(n)</span></td>
+              <td><span class="badge b-lime">O(n)</span></td>
+              <td><span class="badge b-lime">O(n)</span></td>
+              <td class="muted"><code>push/pop</code> at end is <code>O(1)</code>; start is <code>O(n)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Object / Map / Set</strong></td>
+              <td>—</td>
+              <td><span class="badge b-green">O(1)</span></td>
+              <td><span class="badge b-green">O(1)</span></td>
+              <td><span class="badge b-green">O(1)</span></td>
+              <td class="muted">Hash collision worst case is <code>O(n)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Linked List</strong></td>
+              <td><span class="badge b-lime">O(n)</span></td>
+              <td><span class="badge b-lime">O(n)</span></td>
+              <td><span class="badge b-green">O(1)</span></td>
+              <td><span class="badge b-green">O(1)</span></td>
+              <td class="muted">Insert/delete is <code>O(1)</code> only if you already have the node</td>
+            </tr>
+            <tr>
+              <td><strong>Stack / Queue</strong></td>
+              <td>—</td>
+              <td>—</td>
+              <td><span class="badge b-green">O(1)</span></td>
+              <td><span class="badge b-green">O(1)</span></td>
+              <td class="muted">Queue needs linked list / circular buffer for <code>O(1)</code> dequeue</td>
+            </tr>
+            <tr>
+              <td><strong>Binary Heap (Priority Queue)</strong></td>
+              <td><span class="badge b-green">O(1)</span> (top)</td>
+              <td><span class="badge b-lime">O(n)</span></td>
+              <td><span class="badge b-yellow">O(log n)</span></td>
+              <td><span class="badge b-yellow">O(log n)</span></td>
+              <td class="muted">Building a heap from array: <code>O(n)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Balanced BST</strong></td>
+              <td><span class="badge b-yellow">O(log n)</span></td>
+              <td><span class="badge b-yellow">O(log n)</span></td>
+              <td><span class="badge b-yellow">O(log n)</span></td>
+              <td><span class="badge b-yellow">O(log n)</span></td>
+              <td class="muted">Unbalanced BST degrades to <code>O(n)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. INPUT SIZE GUIDE -->
+    <section id="cheatsheet">
+      <h2>7. Input Size → Target Complexity (~10⁸ ops/sec)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Max Input <code>n</code></th>
+              <th>Target Complexity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>n ≤ 10 – 12</code></td><td><code>O(n!)</code></td></tr>
+            <tr><td><code>n ≤ 20 – 25</code></td><td><code>O(2ⁿ)</code></td></tr>
+            <tr><td><code>n ≤ 400</code></td><td><code>O(n³)</code></td></tr>
+            <tr><td><code>n ≤ 5,000</code></td><td><code>O(n²)</code></td></tr>
+            <tr><td><code>n ≤ 10⁵ – 10⁶</code></td><td><code>O(n log n)</code> or <code>O(n)</code></td></tr>
+            <tr><td><code>n ≥ 10⁹</code></td><td><code>O(log n)</code> or <code>O(1)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const nRange = document.getElementById("nRange");
+    const nVal = document.getElementById("nVal");
+    const barsEl = document.getElementById("bars");
+
+    function fact(n) {
+      if (n > 20) return Infinity;
+      let res = 1;
+      for (let i = 2; i <= n; i++) res *= i;
+      return res;
+    }
+
+    function fmt(num) {
+      if (!isFinite(num)) return "∞ (huge!)";
+      if (num >= 1e9) return num.toExponential(1);
+      return Math.round(num).toLocaleString();
+    }
+
+    const curves = [
+      { label: "O(1)",      color: "#16a34a", fn: () => 1 },
+      { label: "O(log n)",  color: "#16a34a", fn: (n) => Math.max(1, Math.log2(n)) },
+      { label: "O(√n)",     color: "#65a30d", fn: (n) => Math.sqrt(n) },
+      { label: "O(n)",      color: "#65a30d", fn: (n) => n },
+      { label: "O(n log n)",color: "#ca8a04", fn: (n) => n * Math.max(1, Math.log2(n)) },
+      { label: "O(n²)",     color: "#ea580c", fn: (n) => n * n },
+      { label: "O(n³)",     color: "#ea580c", fn: (n) => n * n * n },
+      { label: "O(2ⁿ)",     color: "#dc2626", fn: (n) => n > 30 ? Infinity : Math.pow(2, n) },
+      { label: "O(n!)",     color: "#dc2626", fn: (n) => fact(n) }
+    ];
+
+    function render(n) {
+      nVal.textContent = n;
+      const values = curves.map(c => c.fn(n));
+      // Use log scale for visual bar widths so small and large curves are both readable
+      const maxLog = Math.log10(Math.max(10, n * n * 4));
+
+      barsEl.innerHTML = curves.map((c, idx) => {
+        const v = values[idx];
+        const pct = !isFinite(v)
+          ? 100
+          : Math.min(100, Math.max(3, (Math.log10(v + 1) / maxLog) * 100));
+        return `
+          <div class="bar-row">
+            <code>${c.label}</code>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${c.color};"></div>
+            </div>
+            <div class="bar-val">${fmt(v)} ops</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    nRange.addEventListener("input", (e) => render(Number(e.target.value)));
+    render(Number(nRange.value));
+  </script>
+</body>
+</html>
